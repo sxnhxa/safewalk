@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # 1. 데이터베이스 (MySQL)
+  db:
+    image: mysql:8.0
+    container_name: safewalk-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: safe_password  # 루트 비밀번호 (나중에 바꿔)
+      MYSQL_DATABASE: safewalk          # 우리가 쓸 DB 이름
+      MYSQL_USER: user
+      MYSQL_PASSWORD: user_password
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./data/init.sql:/docker-entrypoint-initdb.d/init.sql  # 초기 세팅용
+    networks:
+      - safewalk-net
+
+  # 2. 백엔드 서버 (FastAPI) - 은호 담당
+  backend:
+    build: ./backend  # backend 폴더 안에 있는 Dockerfile을 찾아라
+    container_name: safewalk-backend
+    volumes:
+      - ./backend/app:/app  # 코드 수정하면 바로 반영되게 연결
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db  # DB가 켜져야 서버도 켜짐
+    networks:
+      - safewalk-net
+
+  # 3. 프론트엔드 (Streamlit) - 승하 담당
+  frontend:
+    build: ./frontend # frontend 폴더 안에 있는 Dockerfile을 찾아라
+    container_name: safewalk-frontend
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend # 서버가 켜져야 화면도 켜짐
+    networks:
+      - safewalk-net
+
+volumes:
+  db_data:
+
+networks:
+  safewalk-net:
+    driver: bridge
