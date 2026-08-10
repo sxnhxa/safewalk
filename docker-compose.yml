@@ -15,7 +15,7 @@ services:
       - "3307:3306"
     volumes:
       - db_data:/var/lib/mysql
-      - ./data/init.sql:/docker-entrypoint-initdb.d/init.sql  # 초기 세팅용
+      - ./data/init.sql/init.sql:/docker-entrypoint-initdb.d/init.sql # 초기 세팅용
     networks:
       - safewalk-net
 
@@ -24,7 +24,8 @@ services:
     build: ./backend  # backend 폴더 안에 있는 Dockerfile을 찾아라
     container_name: safewalk-backend
     volumes:
-      - ./backend/app:/app  # 코드 수정하면 바로 반영되게 연결
+      - ./backend/app:/app
+      - ./data:/data  # 코드 수정하면 바로 반영되게 연결
     ports:
       - "8000:8000"
     depends_on:
